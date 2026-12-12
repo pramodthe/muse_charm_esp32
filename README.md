@@ -284,6 +284,22 @@ on the Anthropic account as well as the model's tokens; see Anthropic's pricing.
 one or two searches, at most `lookup_searches`. For the weather and other local questions Muse
 assumes you are in the city in your time zone's name; set `place` in `voice.json` to be exact.
 
+### Your memory from Nodel
+
+[Nodel](https://github.com/pramodthe/nodel) is a private assistant app for Android that keeps what it
+learns in one Relate graph file: people, places and how they are related, facts with the words you
+wrote, and your plans, deadlines, promises, money and health records. Export it from Nodel
+(You → Export my memory), put `NODEL_MEMORY=/path/to/the-file.rl` in `.env`, and Muse answers from
+it: "who is Priya?", "when is my next train?", "how was my last thyroid test?". The AI's `recall`
+tool looks for the names and words you used and answers from what it finds, and says it doesn't
+know rather than guess.
+
+It reads the file with the [`relate`](https://relatedb.ai) command (1.6 or later) on a copy in
+`~/.config/muse`, so the export itself is never changed
+([`companion/muse_nodel.py`](companion/muse_nodel.py)). No model reads the file, but what `recall`
+finds goes into the conversation, so it reaches Deepgram and the AI that answers like anything else
+you say. Matching is by word, not by meaning: "dentist" doesn't find "dental practice".
+
 ### Background jobs
 
 A spoken reply has to come within a second or two, which is too short to look anything up. So
@@ -664,6 +680,22 @@ play it from `firmware/main/behavior.c` with `clips_find("name")`.
 
 Frames must stay 368 x 448 baseline JPEGs, and `Eye L`, `Eye R` and `Mouth Smile` must exist in
 the scene, because the anchors are taken from them.
+
+### Nodel's mascot
+
+The firmware can also show Nodel's mascot, the astronaut, in place of Muse. Its face is drawn in its
+frames, so this build leaves out the live eyes and mouth (the eyes don't follow your finger and the
+mouth doesn't move while it talks); the thought cloud, "z z Z", signs and captions stay. It doesn't
+install firmware updates from a server either, because the online server keeps Muse's image. Make
+the frames from Nodel's renders (368 x 448 PNGs from its `Device` camera), then build it next to
+Muse's build:
+
+```bash
+python3 tools/nodel_frames.py "<Mascot XI assets>/frames" assets/nodel
+cd firmware
+idf.py -B build-nodel -D SDKCONFIG=build-nodel/sdkconfig \
+       -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.nodel" -p <PORT> flash
+```
 
 ## Troubleshooting
 

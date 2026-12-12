@@ -1,5 +1,17 @@
 menu "Muse charm"
 
+    config MUSE_CHARACTER_NODEL
+        bool "Nodel's mascot instead of Muse"
+        default n
+        help
+            Builds the board with Nodel's mascot (assets/nodel, made by
+            tools/nodel_frames.py), whose face is drawn in its frames: the
+            live eyes and mouth are left out, and firmware updates a server
+            offers are not installed, since the online server keeps Muse's
+            image. Build it beside Muse's with
+            idf.py -B build-nodel -D SDKCONFIG=build-nodel/sdkconfig
+            -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.nodel" build
+
     config MUSE_BRIGHTNESS
         int "Display brightness (%)"
         range 10 100

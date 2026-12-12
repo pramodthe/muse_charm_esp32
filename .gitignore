@@ -1,5 +1,6 @@
 # ESP-IDF build output and generated config
 firmware/build/
+firmware/build-nodel/
 firmware/managed_components/
 firmware/dependencies.lock
 firmware/sdkconfig

@@ -1,0 +1,2 @@
+# Nodel's build: Nodel's mascot in place of Muse (see Kconfig.projbuild, MUSE_CHARACTER_NODEL).
+CONFIG_MUSE_CHARACTER_NODEL=y

@@ -30,7 +30,12 @@ endif()
 # table at build time, then link it into the app as
 # _binary_muse_frames_bin_start / _end.
 set(MUSE_REPO_DIR "${CMAKE_CURRENT_LIST_DIR}/../..")
-set(MUSE_ASSETS_DIR "${MUSE_REPO_DIR}/assets")
+if(CONFIG_MUSE_CHARACTER_NODEL)
+    # Nodel's mascot, made from its renders by tools/nodel_frames.py.
+    set(MUSE_ASSETS_DIR "${MUSE_REPO_DIR}/assets/nodel")
+else()
+    set(MUSE_ASSETS_DIR "${MUSE_REPO_DIR}/assets")
+endif()
 set(MUSE_PACKER "${MUSE_REPO_DIR}/tools/pack_frames.py")
 set(MUSE_FRAMES_BIN "${CMAKE_CURRENT_BINARY_DIR}/muse_frames.bin")
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Your memory from Nodel.** With `NODEL_MEMORY` set to a memory file exported from Nodel, the AI's new `recall` tool answers from it: people, facts with the words written, plans, deadlines, promises, money and lab results ("who is Priya?", "when is my next train?"). Read with the `relate` command, on a copy (`muse_nodel.py`).
+- **Nodel's mascot.** A firmware build option, `MUSE_CHARACTER_NODEL` (`firmware/sdkconfig.nodel`), shows Nodel's astronaut in place of Muse, from frames made by `tools/nodel_frames.py` (`assets/nodel/`). It leaves out the live face and doesn't install firmware updates from a server. Muse's own build is unchanged.
+
 ## 0.13.0 (2026-11-12)
 
 - **Quick answers from the web.** "Will it rain this afternoon?" Muse says "let me check!", thinks while it searches, and answers in a sentence or two, usually 3 to 6 seconds later. The AI's new `look_up` tool (`muse_lookup.py`) uses Claude with Anthropic's web search and the same `ANTHROPIC_API_KEY` as background jobs. In the web app the answer comes with links to the pages it was taken from.

@@ -22,11 +22,18 @@
 #include "clips.h"
 #include "esp_random.h"
 #include "muse.h"
+#include "sdkconfig.h"
 #include "wifi.h"
 
 #define GAZE_X_PX 3.5f
 #define GAZE_Y_PX 2.5f
 #define FACE_TICK_MS 33
+// How far out from the eyes the thought cloud and "z z Z" sit: Nodel's head is about 1.6 times Muse's.
+#if CONFIG_MUSE_CHARACTER_NODEL
+#define HEAD_SCALE 1.6f
+#else
+#define HEAD_SCALE 1.0f
+#endif
 
 #define COL_EYE 0x3a2f29
 #define COL_HIGHLIGHT 0xfff6ee
@@ -212,6 +219,8 @@ void face_apply(void)
     const float gx = s_gx * GAZE_X_PX * z, gy = s_gy * GAZE_Y_PX * z;
     float ox, oy;
 
+#if !CONFIG_MUSE_CHARACTER_NODEL
+    // Nodel's build leaves the eyes and mouth out: its mascot has its face drawn in the frames.
     // Eyes
     for (int i = 0; i < 2; i++) {
         if (expr == MUSE_EXPR_HAPPY) {
@@ -307,12 +316,14 @@ void face_apply(void)
         part_hide(&s_round_mouth);
     }
 
+#endif  // !CONFIG_MUSE_CHARACTER_NODEL
+
     // A thought cloud above the head while Muse thinks.
     if (g_muse.thought) {
         const int bw = zs(62), bh = zs(30);
-        const float cx = muse_clampf((ex[0] + ex[1]) * 0.5f + 67.0f * z, bw * 0.5f + 8.0f,
+        const float cx = muse_clampf((ex[0] + ex[1]) * 0.5f + 67.0f * HEAD_SCALE * z, bw * 0.5f + 8.0f,
                                      hdr->width - bw * 0.5f - 8.0f);
-        const float cy = fmaxf((ey[0] + ey[1]) * 0.5f - 94.0f * z, bh * 0.5f + zs(13) + 6.0f);
+        const float cy = fmaxf((ey[0] + ey[1]) * 0.5f - 94.0f * HEAD_SCALE * z, bh * 0.5f + zs(13) + 6.0f);
         part_show(&s_cloud[0], cx - bw * 0.18f, cy - bh * 0.38f, zs(24), zs(24));
         part_show(&s_cloud[1], cx + bw * 0.12f, cy - bh * 0.45f, zs(30), zs(30));
         part_show(&s_cloud[2], cx, cy, bw, bh);
@@ -356,7 +367,7 @@ void face_apply(void)
         }
         // Just off the head's upper right.
         static int last_x = INT32_MIN, last_y = INT32_MIN;
-        roll_offset(roll, 58.0f * z, -78.0f * z, &ox, &oy);
+        roll_offset(roll, 58.0f * HEAD_SCALE * z, -78.0f * HEAD_SCALE * z, &ox, &oy);
         const int x = (int)lroundf((ex[0] + ex[1]) * 0.5f + ox), y = (int)lroundf((ey[0] + ey[1]) * 0.5f + oy);
         if (x != last_x || y != last_y) {
             lv_obj_set_pos(s_zzz, x, y);

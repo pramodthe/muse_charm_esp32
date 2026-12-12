@@ -275,6 +275,11 @@ void update_offer(const char *id, int size)
     if (!s_lock || !id || strlen(id) != ID_LEN - 1 || strcmp(id, s_running) == 0) {
         return;
     }
+#if CONFIG_MUSE_CHARACTER_NODEL
+    // The online server keeps Muse's image: installing it would put Muse back in place of Nodel's mascot.
+    ESP_LOGI(TAG, "not installing the server's firmware %.8s: this board runs the Nodel build", id);
+    return;
+#endif
     if (strcmp(id, s_failed) == 0) {
         ESP_LOGW(TAG, "the server offers %.8s, which did not work before; not installing it again", id);
         s_refused_due = true;  // the task tells the server (this runs in the websocket's own task)

@@ -33,6 +33,7 @@ Claude Code ──hooks (curl)──> muse_companion.py <──websocket──> 
 | `muse_chat.py` | The conversation shared by voice and web app, and the answers to typed messages (Anthropic API) |
 | `muse_firmware.py` | The firmware image the online server keeps for Muse (updates over WiFi) |
 | `muse_lookup.py` | Quick answers from the web for the `look_up` tool (Anthropic API with web search) |
+| `muse_nodel.py` | The user's memory from Nodel, for the `recall` tool (read with the `relate` command) |
 | `muse_ws.py` | A small websocket implementation (server and client) |
 | `muse_env.py` | Reads your keys from the repository's `.env` file |
 | `install_hooks.py` | Adds or removes the Claude Code hooks |
@@ -169,6 +170,13 @@ the voice and the typed chat alike (`run_tool_async()` for one that waits on the
   sends both as one reply). The pages the answer cites are added to the conversation as
   `{"who": "muse", "lookup": ..., "sources": [...]}`, which the web app shows as links.
   `MUSE_LOOKUP_FAKE=1` answers without the API, for tests.
+- `recall`: the user's memory from Nodel, in `muse_nodel.py`, offered only when `NODEL_MEMORY`
+  names a memory file exported from Nodel. Three Cypher queries through the `relate` command: facts
+  whose people, places or quotes contain the words asked for, records (plans, deadlines, promises,
+  money, lab results ...) that do, and with `upcoming` the next plans and deadlines. About 70 ms
+  each, in a thread. The file is copied to `nodel-memory.rl` in `~/.config/muse` (or
+  `MUSE_DATA_DIR`) whenever it changes, because Relate may upgrade a file it opens; the log shows
+  only how many lines were found.
 - `work_on` and `work_status`: background jobs, below.
 
 ## Background jobs

@@ -51,6 +51,7 @@ import time
 
 import muse_env
 import muse_lookup
+import muse_nodel
 import muse_world
 import muse_ws as ws
 
@@ -282,6 +283,10 @@ TOOLS = [
     },
 ]
 
+# The user's memory from Nodel (muse_nodel.py): offered only when NODEL_MEMORY points at a memory file.
+if muse_nodel.available():
+    TOOLS.append(muse_nodel.TOOL)
+
 
 def log(*args):
     print(time.strftime("%H:%M:%S"), *args, flush=True)
@@ -380,6 +385,8 @@ def settings_message(opts, history):
     notes = muse_world.notes()
     if notes:
         prompt += " What you remember about the user: " + " ".join("- %s" % n for n in notes)
+    if muse_nodel.TOOL in TOOLS:
+        prompt += muse_nodel.PROMPT
     agent = {
         "listen": {"provider": {"type": "deepgram", "model": opts["listen_model"]}},
         "think": {
@@ -475,6 +482,12 @@ def run_tool(name, args, hub, body, via):
         result = muse_world.forget(args.get("about") or "")
         log("%s: forget ->" % via, result)
         return json.dumps(result)
+    if name == "recall":
+        result = muse_nodel.recall(args.get("about") or "", bool(args.get("upcoming")),
+                                   muse_world.now(options()["timezone"]).date())
+        found = {k: len(v) for k, v in result.items() if isinstance(v, list)}   # counts only: no memory in the log
+        log("%s: recall %r ->" % (via, str(args.get("about"))[:60]), found or result)
+        return json.dumps(result)
     if name == "work_on":
         result = hub.start_job(args.get("task"), args.get("title"))
         log("%s: work_on ->" % via, result)
@@ -498,6 +511,8 @@ SLOW_TOOLS = ("look_up",)   # tools that wait on the network: run off the event 
 async def run_tool_async(name, args, hub, body, via):
     """run_tool(), for any tool: one that waits on the network (look_up) runs in a
     thread, so Muse's audio and the other conversations keep going meanwhile."""
+    if name == "recall":   # reads a file with the relate command: off the event loop too
+        return await asyncio.get_event_loop().run_in_executor(None, lambda: run_tool(name, args, hub, body, via))
     if name != "look_up":
         return run_tool(name, args, hub, body, via)
     opts = options()

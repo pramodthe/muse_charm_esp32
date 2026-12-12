@@ -29,6 +29,7 @@ import urllib.request
 
 import muse_jobs
 import muse_lookup
+import muse_nodel
 import muse_voice
 import muse_world
 
@@ -262,6 +263,8 @@ async def _converse(hub, key):
     opts = muse_voice.options()
     t = muse_world.time_report(opts["timezone"])
     system = PROMPT + " It is %s, %s, around %s." % (t["weekday"], t["date"], t["time"])
+    if muse_nodel.TOOL in muse_voice.TOOLS:
+        system += muse_nodel.PROMPT
     here = muse_lookup.place_name(opts["timezone"], opts["place"])
     if here:
         system += " The user is in or near %s." % here
