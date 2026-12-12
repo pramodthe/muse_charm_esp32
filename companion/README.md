@@ -181,7 +181,9 @@ the voice and the typed chat alike (`run_tool_async()` for one that waits on the
 - `phone`: an action on the user's phone, in `muse_phone.py`, offered with `MUSE_CHARACTER=nodel`.
   Nodel on the phone connects to `/phone` with the code in `NODEL_PHONE_TOKEN` (made in `.env` the
   first time) and answers each action with `done`, `tap` (left in a notification for the user),
-  `clarify` or `failed`, and a line to say. The phone decides which actions run at once; reading its
+  `clarify` or `failed`, and a line to say; `fill_form` asks Nodel to fill the form on the phone's
+  screen (its form filling, an accessibility service the user turns on). The phone decides which
+  actions run at once; reading its
   calendar or contacts isn't offered. With the same setting the server's name is Nodel (the board shows
   "Linked to Nodel") and both prompts introduce Nodel instead of Muse (`muse_nodel.persona`).
 - `work_on` and `work_status`: background jobs, below.

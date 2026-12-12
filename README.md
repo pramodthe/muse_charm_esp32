@@ -307,7 +307,9 @@ AI introduces itself as Nodel, and Nodel on your phone can link to it, on the sa
 the server keeps in `NODEL_PHONE_TOKEN` (made in `.env` the first time). Then "ring my phone", "turn on
 the flashlight", "pause the music" or "put my phone on silent" happen at once, even with the phone
 locked; "set an alarm for 6:30", "call Mum" or "directions to the station" put a notification on the
-phone, and a tap opens Nodel with the action ready to confirm. Nodel decides which, by its own rules: it
+phone, and a tap opens Nodel with the action ready to confirm. "Fill in the form on my phone" puts Nodel's
+card over the form on the phone's screen with what it would type from your details; nothing is typed
+until you tap Fill. Nodel decides which, by its own rules: it
 never calls, texts or sets an alarm from a voice alone, and it doesn't send your calendar or contacts
 here ([`companion/muse_phone.py`](companion/muse_phone.py)). For now the phone is linked from Nodel's
 debug build over adb (`--es hub_link "ws://<computer>:8765/phone|<code>"`); the link is plain `ws` on

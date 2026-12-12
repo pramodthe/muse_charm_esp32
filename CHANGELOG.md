@@ -5,6 +5,7 @@
 - **Your memory from Nodel.** With `NODEL_MEMORY` set to a memory file exported from Nodel, the AI's new `recall` tool answers from it: people, facts with the words written, plans, deadlines, promises, money and lab results ("who is Priya?", "when is my next train?"). Read with the `relate` command, on a copy (`muse_nodel.py`).
 - **Nodel's mascot.** A firmware build option, `MUSE_CHARACTER_NODEL` (`firmware/sdkconfig.nodel`), shows Nodel's astronaut in place of Muse, from frames made by `tools/nodel_frames.py` (`assets/nodel/`). It leaves out the live face and doesn't install firmware updates from a server. Muse's own build is unchanged.
 - **Your phone, through Nodel.** `MUSE_CHARACTER=nodel` makes the server Nodel's (its name and the AI's) and lets Nodel on the phone link to it on `/phone` with a code (`NODEL_PHONE_TOKEN`). The AI's new `phone` tool asks the phone for an action: the flashlight, ringing it, volume, silent mode and the music happen at once; alarms, timers, calls, texts and directions wait in a notification for a tap (`muse_phone.py`).
+- **Forms on the phone.** The `phone` tool's `fill_form` asks Nodel to fill the form on the phone's screen from the user's details: Nodel shows what it would type and types only after a tap, never passwords or card details, and never sends the form.
 
 ## 0.13.0 (2026-11-12)
 

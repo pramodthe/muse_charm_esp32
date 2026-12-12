@@ -62,6 +62,7 @@ ACTIONS = {
     "search_in_app": "app; query",
     "take_photo": "",
     "record_video": "",
+    "fill_form": "fill the form on the phone's screen with the user's details from Nodel; they check it and tap Fill",
 }
 
 TOOL = {
@@ -85,7 +86,7 @@ TOOL = {
 PROMPT = (
     " The user's phone is linked to you through the Nodel app. When they ask you to do something on it "
     "(ring it to find it, the flashlight, the volume, silent mode, the music, an alarm or a timer, a call "
-    "or a text, directions), call phone and then say in a few words what it returns. Some actions happen "
+    "or a text, directions, filling in the form on its screen), call phone and then say in a few words what it returns. Some actions happen "
     "at once; for the rest the phone shows a notification to tap, so say that. Never say you did "
     "something on the phone unless phone says it is done."
 )
