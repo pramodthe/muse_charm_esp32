@@ -52,6 +52,7 @@ import time
 import muse_env
 import muse_lookup
 import muse_nodel
+import muse_phone
 import muse_world
 import muse_ws as ws
 
@@ -286,6 +287,9 @@ TOOLS = [
 # The user's memory from Nodel (muse_nodel.py): offered only when NODEL_MEMORY points at a memory file.
 if muse_nodel.available():
     TOOLS.append(muse_nodel.TOOL)
+# The user's phone through the Nodel app (muse_phone.py): offered with Nodel's character (MUSE_CHARACTER=nodel).
+if muse_nodel.character_on():
+    TOOLS.append(muse_phone.TOOL)
 
 
 def log(*args):
@@ -378,7 +382,7 @@ def settings_message(opts, history):
     # What Muse knows as the conversation starts: roughly when it is, and what
     # it was asked to remember.
     t = muse_world.time_report(opts["timezone"])
-    prompt = opts["prompt"] + " It is %s, %s, around %s." % (t["weekday"], t["date"], t["time"])
+    prompt = muse_nodel.persona(opts["prompt"]) + " It is %s, %s, around %s." % (t["weekday"], t["date"], t["time"])
     here = muse_lookup.place_name(opts["timezone"], opts["place"])
     if here:
         prompt += " The user is in or near %s." % here
@@ -387,6 +391,8 @@ def settings_message(opts, history):
         prompt += " What you remember about the user: " + " ".join("- %s" % n for n in notes)
     if muse_nodel.TOOL in TOOLS:
         prompt += muse_nodel.PROMPT
+    if muse_phone.TOOL in TOOLS:
+        prompt += muse_phone.PROMPT
     agent = {
         "listen": {"provider": {"type": "deepgram", "model": opts["listen_model"]}},
         "think": {
@@ -505,12 +511,16 @@ def run_tool(name, args, hub, body, via):
     return json.dumps({"error": "unknown function"})
 
 
-SLOW_TOOLS = ("look_up",)   # tools that wait on the network: run off the event loop (run_tool_async)
+SLOW_TOOLS = ("look_up", "recall", "phone")   # tools that wait (the network, a file, the phone): off the event loop (run_tool_async)
 
 
 async def run_tool_async(name, args, hub, body, via):
     """run_tool(), for any tool: one that waits on the network (look_up) runs in a
     thread, so Muse's audio and the other conversations keep going meanwhile."""
+    if name == "phone":    # waits for the phone's answer
+        result = await hub.phone.ask(str(args.get("action") or ""), args.get("args") or {}, args.get("said") or "")
+        log("%s: phone %s ->" % (via, args.get("action")), result.get("state"))
+        return json.dumps(result)
     if name == "recall":   # reads a file with the relate command: off the event loop too
         return await asyncio.get_event_loop().run_in_executor(None, lambda: run_tool(name, args, hub, body, via))
     if name != "look_up":

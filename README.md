@@ -300,6 +300,19 @@ It reads the file with the [`relate`](https://relatedb.ai) command (1.6 or later
 finds goes into the conversation, so it reaches Deepgram and the AI that answers like anything else
 you say. Matching is by word, not by meaning: "dentist" doesn't find "dental practice".
 
+### Your phone, through Nodel
+
+With `MUSE_CHARACTER=nodel` in `.env` the server is Nodel's: it tells the board its name is Nodel, the
+AI introduces itself as Nodel, and Nodel on your phone can link to it, on the same WiFi, with the code
+the server keeps in `NODEL_PHONE_TOKEN` (made in `.env` the first time). Then "ring my phone", "turn on
+the flashlight", "pause the music" or "put my phone on silent" happen at once, even with the phone
+locked; "set an alarm for 6:30", "call Mum" or "directions to the station" put a notification on the
+phone, and a tap opens Nodel with the action ready to confirm. Nodel decides which, by its own rules: it
+never calls, texts or sets an alarm from a voice alone, and it doesn't send your calendar or contacts
+here ([`companion/muse_phone.py`](companion/muse_phone.py)). For now the phone is linked from Nodel's
+debug build over adb (`--es hub_link "ws://<computer>:8765/phone|<code>"`); the link is plain `ws` on
+your home network.
+
 ### Background jobs
 
 A spoken reply has to come within a second or two, which is too short to look anything up. So

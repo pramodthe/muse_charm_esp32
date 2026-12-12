@@ -34,6 +34,7 @@ Claude Code ──hooks (curl)──> muse_companion.py <──websocket──> 
 | `muse_firmware.py` | The firmware image the online server keeps for Muse (updates over WiFi) |
 | `muse_lookup.py` | Quick answers from the web for the `look_up` tool (Anthropic API with web search) |
 | `muse_nodel.py` | The user's memory from Nodel, for the `recall` tool (read with the `relate` command) |
+| `muse_phone.py` | The user's phone, linked through Nodel on `/phone`, for the `phone` tool |
 | `muse_ws.py` | A small websocket implementation (server and client) |
 | `muse_env.py` | Reads your keys from the repository's `.env` file |
 | `install_hooks.py` | Adds or removes the Claude Code hooks |
@@ -177,6 +178,12 @@ the voice and the typed chat alike (`run_tool_async()` for one that waits on the
   each, in a thread. The file is copied to `nodel-memory.rl` in `~/.config/muse` (or
   `MUSE_DATA_DIR`) whenever it changes, because Relate may upgrade a file it opens; the log shows
   only how many lines were found.
+- `phone`: an action on the user's phone, in `muse_phone.py`, offered with `MUSE_CHARACTER=nodel`.
+  Nodel on the phone connects to `/phone` with the code in `NODEL_PHONE_TOKEN` (made in `.env` the
+  first time) and answers each action with `done`, `tap` (left in a notification for the user),
+  `clarify` or `failed`, and a line to say. The phone decides which actions run at once; reading its
+  calendar or contacts isn't offered. With the same setting the server's name is Nodel (the board shows
+  "Linked to Nodel") and both prompts introduce Nodel instead of Muse (`muse_nodel.persona`).
 - `work_on` and `work_status`: background jobs, below.
 
 ## Background jobs

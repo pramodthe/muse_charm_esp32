@@ -20,6 +20,10 @@ original changes.
 Limits: matching is by word, not by meaning ("flat" does not find "home"),
 so the AI is told to try other words. A "Memories only" export has no note
 text, only the quotes behind each fact.
+
+MUSE_CHARACTER=nodel makes the server Nodel's: it tells devices its name is
+Nodel and the AI introduces itself as Nodel (`persona`), for a board running
+the firmware's Nodel build.
 """
 import datetime
 import json
@@ -58,6 +62,20 @@ PROMPT = (
     "call recall with the names or words to look for and answer from what it returns, in a sentence "
     "or two; in it, \"user\" is the user. If it finds nothing, try once more with other words, then "
     "say you don't know rather than guess."
+)
+
+# Nodel's character (MUSE_CHARACTER=nodel): the server says it is Nodel, and the AI is Nodel instead of Muse.
+NAME = "Nodel"
+MUSE_INTROS = (
+    "You are Muse, a tiny, round, cheerful creature who lives on a little screen next to the user's computer. "
+    "You are warm, playful and curious, a little bit silly, and you talk like a kind friend, in short, bright "
+    "sentences.",
+    "You are Muse, a tiny, round, cheerful creature who lives on a little screen on the user's desk.",
+)
+NODEL_INTRO = (
+    "You are Nodel, the user's personal assistant: a small, friendly astronaut who lives on a little screen on "
+    "their desk. Nodel is also the app on their phone, which keeps their memory there. You are warm, calm and "
+    "helpful, and you talk like a kind friend, in short, clear sentences."
 )
 
 RECORDS = ["Plan", "Deadline", "Promise", "Spending", "Payment", "Income", "Loan", "Bill", "Warranty",
@@ -129,6 +147,29 @@ def relate_command():
 def available():
     """Return True when a Nodel memory file and the `relate` command are both there."""
     return bool(memory_file() and relate_command())
+
+
+def character_on():
+    """Return True when MUSE_CHARACTER is "nodel": the server and the AI are Nodel, not Muse."""
+    return (muse_env.get("MUSE_CHARACTER") or "").strip().lower() == "nodel"
+
+
+def persona(prompt):
+    """Return `prompt` with Muse's introduction replaced by Nodel's when Nodel's character is on.
+
+    Args:
+        prompt: One of the AI's prompts, e.g. the voice prompt starting "You are Muse, a tiny, round...".
+
+    Returns:
+        The prompt starting "You are Nodel, the user's personal assistant..."; unchanged when the
+        character is Muse or the prompt was rewritten (voice.json).
+    """
+    if not character_on():
+        return prompt
+    for intro in MUSE_INTROS:
+        if prompt.startswith(intro):
+            return NODEL_INTRO + prompt[len(intro):]
+    return prompt
 
 
 def words_of(about):

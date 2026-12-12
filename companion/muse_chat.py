@@ -262,9 +262,11 @@ async def reply(hub, text):
 async def _converse(hub, key):
     opts = muse_voice.options()
     t = muse_world.time_report(opts["timezone"])
-    system = PROMPT + " It is %s, %s, around %s." % (t["weekday"], t["date"], t["time"])
+    system = muse_nodel.persona(PROMPT) + " It is %s, %s, around %s." % (t["weekday"], t["date"], t["time"])
     if muse_nodel.TOOL in muse_voice.TOOLS:
         system += muse_nodel.PROMPT
+    if muse_voice.muse_phone.TOOL in muse_voice.TOOLS:
+        system += muse_voice.muse_phone.PROMPT
     here = muse_lookup.place_name(opts["timezone"], opts["place"])
     if here:
         system += " The user is in or near %s." % here

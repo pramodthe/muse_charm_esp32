@@ -50,7 +50,9 @@ import urllib.request
 import muse_chat
 import muse_firmware
 import muse_jobs
+import muse_nodel
 import muse_online
+import muse_phone
 import muse_results
 import muse_voice
 import muse_world
@@ -152,6 +154,7 @@ class Hub:
         self.pair = pair      # {"url", "token"} to hand to the Muse that connects, or None
         self.sessions = {}
         self.devices = {}     # writer -> DeviceLink
+        self.phone = muse_phone.Phone()   # the user's phone, linked through the Nodel app
         self.timers = muse_world.Timers(self.alert)
         self.missed = []      # alerts that came up while no Muse was connected
         self.battery_told = 100   # the battery level Muse last warned about (100: not yet)
@@ -651,6 +654,19 @@ async def handle(hub, reader, writer):
             await hub.serve_device(reader, writer, peer)
             return
 
+        if path == "/phone" and headers.get("upgrade", "").lower() == "websocket":
+            # The user's phone, through the Nodel app (muse_phone.py): only with the code it was linked with.
+            if not muse_phone.authorized(headers):
+                log("refused a phone without the right code from", peer)
+                respond(writer, "401 Unauthorized")
+                return
+            key = headers.get("sec-websocket-key", "")
+            writer.write(("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                          "Sec-WebSocket-Accept: %s\r\n\r\n" % ws.accept_key(key)).encode())
+            await writer.drain()
+            await hub.phone.serve(reader, writer, peer, log)
+            return
+
         if path in ("/firmware", "/firmware.bin", "/firmware.json"):
             # Firmware updates over WiFi (muse_firmware.py). Online only, and always with the
             # token: this is what Muse installs.
@@ -859,7 +875,8 @@ def computer_name():
 
 async def serve(port, pair=None):
     token = os.environ.get("MUSE_TOKEN", "").strip()
-    name = os.environ.get("MUSE_NAME", "the online server") if token else computer_name()
+    name = os.environ.get("MUSE_NAME", "the online server") if token else (
+        muse_nodel.NAME if muse_nodel.character_on() else computer_name())
     hub = Hub(name, token, pair)
     server = await asyncio.start_server(lambda r, w: handle(hub, r, w), host="0.0.0.0", port=port,
                                         limit=1 << 16)
